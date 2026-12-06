@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал контроля транспорта v2</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Arial,sans-serif;background:#f0f2f5;padding:20px;}
+  .container{max-width:1200px;margin:0 auto;}
+  .header{background:#1a3a5c;color:white;padding:20px;border-radius:8px;margin-bottom:20px;}
+  .header h1{margin:0 0 10px;font-size:24px;}
+  .header-info{display:flex;gap:20px;flex-wrap:wrap;margin-top:15px;}
+  .header-info label{font-size:14px;}
+  .header-info input,.header-info select{padding:8px;border-radius:4px;border:none;margin-left:5px;}
+  .btn{padding:10px 20px;border:none;border-radius:4px;cursor:pointer;font-size:14px;font-weight:bold;}
+  .btn-primary{background:#3d7a4d;color:white;}
+  .btn-primary:hover{background:#4a8b5c;}
+  .btn-danger{background:#b0413e;color:white;}
+  .btn-danger:hover{background:#c24c49;}
+  .status{display:inline-block;padding:5px 10px;border-radius:12px;font-size:12px;margin-left:10px;}
+  .status-active{background:#6fcf7c;color:white;}
+  .status-inactive{background:#8a94a0;color:white;}
+  .card{background:white;padding:20px;border-radius:8px;margin-bottom:20px;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+  .card h2{margin-top:0;color:#1a3a5c;font-size:18px;}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;}
+  .form-group{display:flex;flex-direction:column;}
+  .form-group label{font-size:13px;color:#555;margin-bottom:5px;}
+  .form-group input,.form-group select{padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px;}
+  .form-group input:focus,.form-group select:focus{outline:none;border-color:#3d7a4d;}
+  .actions{margin-top:20px;text-align:right;}
+  .message{padding:10px;border-radius:4px;margin:10px 0;display:none;}
+  .message-success{background:#e3f5e6;color:#2e7d3c;}
+  .message-error{background:#fceed;color:#b0413e;}
+  table{width:100%;border-collapse:collapse;margin-top:15px;}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid #ddd;font-size:13px;}
+  th{background:#f5f5f5;font-weight:bold;}
+  .badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold;}
+  .badge-pending{background:#fff4e0;color:#9a6a11;}
+  .badge-completed{background:#e3f5e6;color:#2e7d3c;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Журнал учёта автотранспорта и грузов v2</h1>
+    <div class="header-info">
+      <div>
+        <label>Объект:</label>
+        <select id="objectName">
+          <option value="Откорм 1">Откорм 1</option>
+          <option value="Откорм 2">Откорм 2</option>
+          <option value="Репродуктор">Репродуктор</option>
+        </select>
+      </div>
+      <div>
+        <label>Дата:</label>
+        <input type="date" id="logDate">
+      </div>
+      <div>
+        <label>Инспектор (ФИО):</label>
+        <input type="text" id="inspectorName" placeholder="Иванов И.И.">
+      </div>
+      <div>
+        <button class="btn btn-primary" id="shiftBtn">Начать смену</button>
+        <span class="status status-inactive" id="shiftStatus">Смена не начата</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Данные по прибывшему транспорту</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>№ по порядку</label>
+        <input type="number" id="orderNumber" min="1">
+      </div>
+      <div class="form-group">
+        <label>Время прибытия</label>
+        <input type="time" id="arriveTime">
+      </div>
+      <div class="form-group">
+        <label>Марка машины</label>
+        <input type="text" id="carBrand" placeholder="КАМАЗ">
+      </div>
+      <div class="form-group">
+        <label>Гос. номер</label>
+        <input type="text" id="carPlate" placeholder="А123ВС77">
+      </div>
+      <div class="form-group">
+        <label>Водитель (ФИО)</label>
+        <input type="text" id="driverName" placeholder="Петров П.П.">
+      </div>
+      <div class="form-group">
+        <label>№ ТТН</label>
+        <input type="text" id="ttnNumber" placeholder="12345 или б/н">
+      </div>
+      <div class="form-group">
+        <label>Дата ТТН</label>
+        <input type="date" id="ttnDate">
+      </div>
+      <div class="form-group">
+        <label>Характер груза</label>
+        <input type="text" id="cargoType" placeholder="Комбикорм">
+      </div>
+      <div class="form-group">
+        <label>Количество</label>
+        <input type="number" id="cargoQty" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>Ед. измерения</label>
+        <select id="cargoUnit">
+          <option value="т">т</option>
+          <option value="кг">кг</option>
+          <option value="шт">шт</option>
+          <option value="м³">м³</option>
+          <option value="м²">м²</option>
+          <option value="компл.">компл.</option>
+          <option value="л">л</option>
+          <option value="м.п.">м.п.</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Получатель груза</label>
+        <input type="text" id="cargoReceiver" placeholder="Склад №1">
+      </div>
+      <div class="form-group">
+        <label>Время убытия</label>
+        <input type="time" id="departTime">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="submitBtn">Внести запись в журнал</button>
+    </div>
+    <div class="message message-success" id="successMsg">Запись добавлена в журнал ✓</div>
+    <div class="message message-error" id="errorMsg">Ошибка при отправке</div>
+  </div>
+
+  <div class="card">
+    <h2>Записи за день</h2>
+    <div id="tableContainer">
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Объект</th>
+            <th>Прибытие</th>
+            <th>Марка</th>
+            <th>Гос. номер</th>
+            <th>Водитель</th>
+            <th>№ ТТН</th>
+            <th>Дата ТТН</th>
+            <th>Груз</th>
+            <th>Кол-во</th>
+            <th>Ед. изм.</th>
+            <th>Получатель</th>
+            <th>Убытие</th>
+            <th>Инспектор</th>
+          </tr>
+        </thead>
+        <tbody id="logTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwKAfO_i1TOMP5xldzS5Wve_XgkQgKB-BskikfbQc9P0tf0tS1fFHVlkynVOnnXlUHIYg/exec';
+
+let shiftActive = false;
+let rows = [];
+
+function showMessage(type, text) {
+  const msg = type === 'success' ? document.getElementById('successMsg') : document.getElementById('errorMsg');
+  msg.textContent = text;
+  msg.style.display = 'block';
+  setTimeout(() => { msg.style.display = 'none'; }, 3000);
+}
+
+function updateShiftStatus() {
+  const status = document.getElementById('shiftStatus');
+  const btn = document.getElementById('shiftBtn');
+  if (shiftActive) {
+    status.textContent = 'Смена активна';
+    status.className = 'status status-active';
+    btn.textContent = 'Закончить смену';
+    btn.className = 'btn btn-danger';
+  } else {
+    status.textContent = 'Смена не начата';
+    status.className = 'status status-inactive';
+    btn.textContent = 'Начать смену';
+    btn.className = 'btn btn-primary';
+  }
+}
+
+document.getElementById('shiftBtn').addEventListener('click', function() {
+  const inspector = document.getElementById('inspectorName').value.trim();
+  if (!inspector) {
+    alert('Укажите ФИО инспектора');
+    return;
+  }
+  
+  if (!shiftActive) {
+    shiftActive = true;
+    const shiftData = {
+      action: 'shift_start',
+      data: {
+        id: Date.now().toString(),
+        inspector: inspector,
+        object: document.getElementById('objectName').value,
+        date: document.getElementById('logDate').value,
+        start: new Date().toTimeString().slice(0, 5)
+      }
+    };
+    
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(shiftData)
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.status === 'ok') {
+        updateShiftStatus();
+        showMessage('success', 'Смена начата');
+      } else {
+        showMessage('error', 'Ошибка: ' + (data.error || 'неизвестно'));
+        shiftActive = false;
+      }
+    })
+    .catch(err => {
+      showMessage('error', 'Ошибка сети');
+      shiftActive = false;
+    });
+  } else {
+    if (confirm('Закончить смену?')) {
+      shiftActive = false;
+      updateShiftStatus();
+      showMessage('success', 'Смена завершена');
+    }
+  }
+});
+
+document.getElementById('submitBtn').addEventListener('click', function() {
+  if (!shiftActive) {
+    alert('Сначала начните смену');
+    return;
+  }
+  
+  const entry = {
+    action: 'add_entry',
+    data: {
+      id: Date.now().toString(),
+      order: document.getElementById('orderNumber').value,
+      object: document.getElementById('objectName').value,
+      arrivalTime: document.getElementById('arriveTime').value,
+      carBrand: document.getElementById('carBrand').value,
+      carNumber: document.getElementById('carPlate').value,
+      driver: document.getElementById('driverName').value,
+      ttnNumber: document.getElementById('ttnNumber').value,
+      ttnDate: document.getElementById('ttnDate').value,
+      cargoType: document.getElementById('cargoType').value,
+      cargoQty: document.getElementById('cargoQty').value,
+      cargoUnit: document.getElementById('cargoUnit').value,
+      receiver: document.getElementById('cargoReceiver').value,
+      departureTime: document.getElementById('departTime').value,
+      inspector: document.getElementById('inspectorName').value,
+      logDate: document.getElementById('logDate').value
+    }
+  };
+  
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(entry)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'ok') {
+      rows.push(entry.data);
+      renderTable();
+      showMessage('success', 'Запись добавлена');
+      clearForm();
+    } else {
+      showMessage('error', 'Ошибка: ' + (data.error || 'неизвестно'));
+    }
+  })
+  .catch(err => {
+    showMessage('error', 'Ошибка сети');
+  });
+});
+
+function clearForm() {
+  document.getElementById('orderNumber').value = '';
+  document.getElementById('arriveTime').value = '';
+  document.getElementById('carBrand').value = '';
+  document.getElementById('carPlate').value = '';
+  document.getElementById('driverName').value = '';
+  document.getElementById('ttnNumber').value = '';
+  document.getElementById('ttnDate').value = '';
+  document.getElementById('cargoType').value = '';
+  document.getElementById('cargoQty').value = '';
+  document.getElementById('cargoReceiver').value = '';
+  document.getElementById('departTime').value = '';
+}
+
+function renderTable() {
+  const tbody = document.getElementById('logTable');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.order || ''}</td>
+      <td>${r.object || ''}</td>
+      <td>${r.arrivalTime || ''}</td>
+      <td>${r.carBrand || ''}</td>
+      <td>${r.carNumber || ''}</td>
+      <td>${r.driver || ''}</td>
+      <td>${r.ttnNumber || ''}</td>
+      <td>${r.ttnDate || ''}</td>
+      <td>${r.cargoType || ''}</td>
+      <td>${r.cargoQty || ''}</td>
+      <td>${r.cargoUnit || ''}</td>
+      <td>${r.receiver || ''}</td>
+      <td>${r.departureTime || '<span class="badge badge-pending">на объекте</span>'}</td>
+      <td>${r.inspector || ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+updateShiftStatus();
+</script>
+</body>
+</html>
